@@ -30,16 +30,21 @@ It runs at 11:00 and 12:00 UTC, and the UK-hour guard lets exactly one of them p
 
 ## Deploy (from a machine with the droplet key)
 
+Set `DROPLET` to the droplet's address first. It is in the private workhive
+repo (`scripts/droplet-cron/orbis-relay/README.md`), not here, because this
+repo is public.
+
 ```bash
 cd whatsapp/low-bridge
-scp -i ~/.ssh/sjc_droplet low-bridge.gif root@46.101.30.183:/root/shell-pdi/assets/DBH3-low-bridge.gif
-scp -i ~/.ssh/sjc_droplet droplet/wa_safety_post.py droplet/run_wa_safety.sh root@46.101.30.183:/root/shell-pdi/
+DROPLET=DROPLET_ADDRESS
+scp -i ~/.ssh/sjc_droplet low-bridge.gif root@"$DROPLET":/root/shell-pdi/assets/DBH3-low-bridge.gif
+scp -i ~/.ssh/sjc_droplet droplet/wa_safety_post.py droplet/run_wa_safety.sh root@"$DROPLET":/root/shell-pdi/
 ```
 
 ## Test before 12:00
 
 ```bash
-ssh -i ~/.ssh/sjc_droplet root@46.101.30.183
+ssh -i ~/.ssh/sjc_droplet root@"$DROPLET"
 cd /root/shell-pdi
 ./run_wa_safety.sh --self-test --force   # posts to the linked account's own chat, not the group
 tail -20 logs/wa-safety.log               # look for "paste: pasted" and "send: sent"
