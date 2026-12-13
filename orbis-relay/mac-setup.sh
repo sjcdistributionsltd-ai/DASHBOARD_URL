@@ -1,8 +1,13 @@
 #!/bin/bash
 # SJC Orbis home relay — run ONCE on the spare MacBook at home (Terminal).
 #
-# What it does: keeps an SSH link open from this Mac to the PDI droplet
-# (46.101.30.183). The droplet sends its Orbis traffic, and only that, back
+# Usage: bash mac-setup.sh <droplet address>
+# The address is in the private workhive repo,
+# scripts/droplet-cron/orbis-relay/README.md. It is not written here because
+# this copy is public, and the droplet holds every third-party login.
+#
+# What it does: keeps an SSH link open from this Mac to the PDI droplet.
+# The droplet sends its Orbis traffic, and only that, back
 # down the link, so Orbis sees Scott's home broadband instead of the droplet's
 # cloud address, which PDI refuses on and off (1 Nov 2026). Nothing on the
 # router changes: the Mac connects OUT. The Orbis scripts, password and 2FA
@@ -14,7 +19,12 @@
 #
 # Undo:  launchctl bootout gui/$(id -u)/uk.co.sjc.orbis-relay; rm ~/Library/LaunchAgents/uk.co.sjc.orbis-relay.plist
 set -euo pipefail
-DROPLET=46.101.30.183
+DROPLET="${1:-${DROPLET:-}}"
+if [ -z "$DROPLET" ]; then
+  echo "Usage: bash $0 <droplet address>" >&2
+  echo "The address is in the workhive repo: scripts/droplet-cron/orbis-relay/README.md" >&2
+  exit 1
+fi
 RUSER=orbisrelay
 PORT=1080
 LABEL=uk.co.sjc.orbis-relay
